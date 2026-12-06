@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: churn-api:v1
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - churn-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    image: churn-frontend:v1
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      API_URL: http://backend:8000/predict
+    depends_on:
+      - backend
+    networks:
+      - churn-network
+
+networks:
+  churn-network:
+    driver: bridge
